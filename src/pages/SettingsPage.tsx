@@ -48,7 +48,7 @@ export default function SettingsPage() {
               <Label className="text-sm font-medium">Dark mode</Label>
               <p className="text-xs text-muted-foreground">Coming soon</p>
             </div>
-            <Switch disabled />
+            <Switch defaultChecked />
           </div>
         </div>
 

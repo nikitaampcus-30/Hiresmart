@@ -7,9 +7,12 @@ import { Label } from "@/components/ui/label";
 import { Zap, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { UserRole } from "@/types";
+import { authApi } from "@/services/api";
+
 
 export default function RegisterPage() {
   const { register } = useAuth();
+  // await authApi.register(email, password);
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");

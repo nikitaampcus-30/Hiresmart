@@ -1,7 +1,6 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { manageJobsApi, applicantsApi } from "@/services/api";
-import { Job, Application, ApplicationStatus } from "@/types";
+import { manageJobsApi, applicantsApi, RecruiterJob, ApplicantRow } from "@/services/api";
 import SkillTag from "@/components/shared/SkillTag";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,8 +18,8 @@ export default function RecruiterJobDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const [job, setJob] = useState<Job | null>(null);
-  const [applicants, setApplicants] = useState<Application[]>([]);
+  const [job, setJob] = useState<RecruiterJob | null>(null);
+  const [applicants, setApplicants] = useState<ApplicantRow[]>([]);
   const [loading, setLoading] = useState(true);
 
   // ─────────────────────────────────────────────
@@ -34,24 +33,7 @@ export default function RecruiterJobDetailsPage() {
         const jobData = await manageJobsApi.getById(Number(id));
 
         const appsRes = await applicantsApi.list();
-        const jobApplicants: Application[] = appsRes.applicants
-          .filter((a) => a.job_id === id)
-          .map((a) => ({
-            id: a.id,
-            candidate_id: a.candidate_id,
-            candidate_name: a.name,
-            candidate_email: a.email,
-            job_id: a.job_id,
-            job_title: a.job_title,
-            match_score: a.match_score,
-            skills: a.skills,
-            experience_years: a.experience_years,
-            status:
-              a.status.charAt(0).toUpperCase() +
-              a.status.slice(1) as ApplicationStatus,
-            applied_at: a.applied_at,
-            company: "",
-          }));
+        const jobApplicants = appsRes.applicants.filter((a) => a.job_id === id);
 
         setJob(jobData);
         setApplicants(jobApplicants);

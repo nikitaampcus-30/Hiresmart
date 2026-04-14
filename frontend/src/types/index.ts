@@ -38,34 +38,35 @@ export interface Experience {
 }
 
 export interface Job {
-  id: string;
-  recruiter_id: string;
-  recruiter_name: string;
-  company: string;
+  id: number;
   title: string;
   description: string;
   required_skills: string[];
   min_experience: number;
   location: string;
   job_type: "Remote" | "Hybrid" | "Onsite";
-  status: "Active" | "Closed" | "Draft";
+  status: "active" | "closed" | "draft";
   applicants_count: number;
   created_at: string;
+  recruiter_id: string;
 }
 
 export interface Application {
-  id: string;
-  candidate_id: string;
-  candidate_name: string;
-  candidate_email: string;
-  job_id: string;
+  id: number;
+  job_id: number;
   job_title: string;
   company: string;
+  match_percentage: number | null;
   status: ApplicationStatus;
-  match_score: number;
-  skills: string[];
-  experience_years: number;
-  applied_at: string;
+  applied_date: string;
+  notes?: string;
 }
 
-export type ApplicationStatus = "Applied" | "Shortlisted" | "Rejected" | "Selected";
+export type ApplicationStatus =
+  | "Applied"
+  | "Shortlisted"
+  | "Interview"
+  | "Selected"
+  | "Rejected"
+  | "Withdrawn"
+  | "Offer";

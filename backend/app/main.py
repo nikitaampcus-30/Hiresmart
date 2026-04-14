@@ -5,9 +5,10 @@ from contextlib import asynccontextmanager
 from app.core.config import settings
 
 # ── existing routers ────────────────────────────────────────────────────────
-from app.routers import auth, users, resume, jobs, application
+from app.routers import auth, users
 from app.routers.applicant import router as applicant_router
 from app.routers.createJob import router as create_job_router
+from app.routers.recruiterdashboard import router as recruiter_dashboard_router
 
 # ── new feature routers (generated from UI screens) ─────────────────────────
 from app.routers import (
@@ -15,7 +16,8 @@ from app.routers import (
     resumesProfile,        # routes/resumeProfile.py
     BrowseJobs,           # routes/browseJobs.py
     MatchedJobs,          # routes/matchedJobs.py
-    MyApplications,       # routes/myApplications.py
+    MyApplications, 
+    recruiterdashboard     # routes/myApplications.py
 )
 
 from app.routers import ai_match
@@ -70,19 +72,29 @@ app.include_router(auth.router,         prefix="/auth",         tags=["Auth"])
 app.include_router(users.router,        prefix="/users",        tags=["Users"])
 
 # ── resume file (raw upload/download – existing) ─────────────────────────────
-app.include_router(resume.router,      prefix="/resumes",      tags=["Resumes"])
+app.include_router(resumesProfile.router,      prefix="/resumes",      tags=["Resumes"])
 
 # ── job catalogue (existing) ─────────────────────────────────────────────────
-app.include_router(jobs.router,         prefix="/jobs",         tags=["Jobs"])
+app.include_router(BrowseJobs.router,         prefix="/jobs",         tags=["Jobs"])
 
 # ── applications (existing) ──────────────────────────────────────────────────
-app.include_router(application.router, prefix="/applications", tags=["Applications"])
+app.include_router(MyApplications.router, prefix="/applications", tags=["Applications"])
+
+app.include_router(recruiterdashboard, prefix="/recruiter-dashboard", tags=["Recruiter Dashboard"])
 
 # ── candidate dashboard  (new) ───────────────────────────────────────────────
 app.include_router(
     CandidateDashboard.router,
     prefix="/dashboard",
     tags=["Candidate Dashboard"],
+)
+
+# ── recruiter dashboard  (new) ───────────────────────────────────────────────
+app.include_router(
+    recruiter_dashboard_router,
+    # prefix="/recruiter-dashboard",
+    # tags=["Recruiter Dashboard"],
+
 )
 
 # ── resume & profile page  (new) ─────────────────────────────────────────────

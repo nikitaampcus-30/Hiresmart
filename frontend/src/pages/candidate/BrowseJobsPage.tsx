@@ -23,9 +23,9 @@ export default function BrowseJobsPage() {
       try {
         setLoading(true);
         setError(null);
-        const data = await browseJobsApi.browse({
-          q: search || undefined,
-          location: locationFilter || undefined,
+        const data = await browseJobsApi.list({
+          search: search || undefined,
+          // location: locationFilter || undefined,
         });
         setJobs(data.jobs);
       } catch (err) {

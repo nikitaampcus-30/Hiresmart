@@ -100,13 +100,13 @@ export default function ApplicationsPage() {
                       <p className="text-sm text-muted-foreground">{app.company}</p>
                     </td>
                     <td className="px-4 py-3 hidden md:table-cell">
-                      <MatchBadge score={app.match_score} />
+                      {app.match_percentage !== null ? <MatchBadge score={app.match_percentage} /> : <span className="text-muted-foreground">N/A</span>}
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={app.status} />
                     </td>
                     <td className="px-4 py-3 hidden sm:table-cell">
-                      <span className="text-sm text-muted-foreground">{app.applied_at}</span>
+                      <span className="text-sm text-muted-foreground">{app.applied_date}</span>
                     </td>
                   </tr>
                 ))}

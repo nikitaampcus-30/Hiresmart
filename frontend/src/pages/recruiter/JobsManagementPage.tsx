@@ -152,14 +152,14 @@ export default function JobsManagementPage() {
                   <td className="px-4 py-3">
                     <span
                       className={`text-xs px-2 py-0.5 rounded-full ${
-                        job.status === "Active"
+                        job.status === "active"
                           ? "bg-success/10 text-success"
-                          : job.status === "Closed"
+                          : job.status === "closed"
                           ? "bg-muted text-muted-foreground"
                           : "bg-warning/10 text-warning"
                       }`}
                     >
-                      {job.status}
+                      {job.status.charAt(0).toUpperCase() + job.status.slice(1)}
                     </span>
                   </td>
 

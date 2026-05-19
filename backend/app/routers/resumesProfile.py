@@ -4,11 +4,14 @@ from typing import List, Optional
 from datetime import date
 from pydantic import BaseModel, EmailStr
 
+from app.core.database import get_db
+from app.middleware.auth import get_current_candidate
+
 # ---------------------------------------------------------------------------
 # Router
 # ---------------------------------------------------------------------------
 
-router = APIRouter(prefix="/resume-profile", tags=["Resume & Profile"])
+router = APIRouter(tags=["Resume & Profile"])
 
 
 # ---------------------------------------------------------------------------
@@ -91,17 +94,10 @@ class ResumeProfilePageResponse(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Dependency stubs  (replace with real implementations)
+# Dependency helpers
 # ---------------------------------------------------------------------------
 
-def get_db():
-    """Yield a SQLAlchemy session."""
-    raise NotImplementedError("Attach your DB session dependency.")
-
-
-def get_current_candidate(db: Session = Depends(get_db)):
-    """Return the authenticated candidate from JWT / session."""
-    raise NotImplementedError("Attach your auth dependency.")
+# Reuse the shared database and auth dependencies defined in the project.
 
 
 # ---------------------------------------------------------------------------

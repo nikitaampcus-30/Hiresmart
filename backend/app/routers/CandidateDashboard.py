@@ -5,11 +5,14 @@ from datetime import date
 from pydantic import BaseModel
 from enum import Enum
 
+from app.core.database import get_db
+from app.middleware.auth import get_current_candidate
+
 # ---------------------------------------------------------------------------
 # Router
 # ---------------------------------------------------------------------------
 
-router = APIRouter(prefix="/dashboard", tags=["Candidate Dashboard"])
+router = APIRouter(tags=["Candidate Dashboard"])
 
 
 # ---------------------------------------------------------------------------
@@ -75,17 +78,10 @@ class CandidateDashboardResponse(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Mock DB / dependency placeholder
+# Dependency helpers
 # ---------------------------------------------------------------------------
 
-def get_db():
-    """Replace with your actual DB session dependency."""
-    raise NotImplementedError("Attach your database session here.")
-
-
-def get_current_candidate(db: Session = Depends(get_db)):
-    """Replace with your actual auth / JWT dependency."""
-    raise NotImplementedError("Attach your auth dependency here.")
+# Reuse the shared database and auth dependencies defined in the project.
 
 
 # ---------------------------------------------------------------------------

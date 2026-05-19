@@ -76,10 +76,28 @@ async function upload<T>(endpoint: string, formData: FormData): Promise<T> {
 
 /** auth.py → MeResponse */
 export interface User {
-  id: number;
-  full_name: string;
+  id: string;
+  name: string;
   email: string;
-  created_at: string;
+  role: string;
+  phone?: string;
+  location?: string;
+  bio?: string;
+  created_at?: string;
+}
+
+function normalizeUser(user: unknown): User {
+  const raw = user as Record<string, unknown>;
+  return {
+    id: String(raw.id ?? ""),
+    name: String(raw.full_name ?? raw.name ?? ""),
+    email: String(raw.email ?? ""),
+    role: String(raw.role ?? ""),
+    phone: raw.phone ? String(raw.phone) : undefined,
+    location: raw.location ? String(raw.location) : undefined,
+    bio: raw.bio ? String(raw.bio) : undefined,
+    created_at: raw.created_at ? String(raw.created_at) : undefined,
+  };
 }
 
 /** auth.py → TokenResponse */
@@ -353,11 +371,12 @@ export const authApi = {
   async register(
     full_name: string,
     email: string,
-    password: string
+    password: string,
+    role: string
   ): Promise<TokenResponse> {
     const data = await request<TokenResponse>("/auth/register", {
       method: "POST",
-      body: JSON.stringify({ full_name, email, password }),
+      body: JSON.stringify({ full_name, email, password, role }),
     });
     setToken(data.access_token);
     return data;
@@ -370,8 +389,9 @@ export const authApi = {
   },
 
   /** GET /auth/me */
-  me(): Promise<User> {
-    return request<User>("/auth/me");
+  async me(): Promise<User> {
+    const raw = await request<unknown>("/auth/me");
+    return normalizeUser(raw);
   },
 };
 
@@ -381,8 +401,9 @@ export const authApi = {
 // =============================================================================
 export const usersApi = {
   /** GET /users/me */
-  getMe(): Promise<User> {
-    return request<User>("/users/me");
+  async getMe(): Promise<User> {
+    const raw = await request<unknown>("/users/me");
+    return normalizeUser(raw);
   },
 
   /** PUT /users/me */
@@ -585,6 +606,16 @@ export const matchingApi = {
     if (params?.page_size)          qs.set("page_size", String(params.page_size));
 
     return request<MatchedJobsResponse>(`/matched-jobs/?${qs.toString()}`);
+  },
+
+  /** alias for legacy code */
+  getMatches(params?: {
+    min_match?: number;
+    workplace_type?: "Remote" | "Hybrid" | "Onsite";
+    page?: number;
+    page_size?: number;
+  }): Promise<MatchedJobsResponse> {
+    return matchingApi.getMatchedJobs(params);
   },
 
   /** GET /matched-jobs/{id} */

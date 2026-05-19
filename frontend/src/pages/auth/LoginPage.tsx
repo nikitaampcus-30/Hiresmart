@@ -5,11 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Zap, Eye, EyeOff, User, Briefcase } from "lucide-react";
+import { Zap, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 
 export default function LoginPage() {
-  const { login, loginAs } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -18,23 +18,27 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) { toast.error("Please fill in all fields"); return; }
-    setLoading(true);
-    const success = await login(email, password);
-    setLoading(false);
-    if (success) {
-      toast.success("Welcome back!");
-      const role = email === "recruiter@demo.com" ? "recruiter" : "candidate";
-      navigate(role === "candidate" ? "/candidate/dashboard" : "/recruiter/dashboard");
-    } else {
-      toast.error("Invalid credentials. Try demo accounts.");
+    if (!email || !password) {
+      toast.error("Please fill in all fields");
+      return;
     }
-  };
 
-  const handleDemoLogin = (role: "candidate" | "recruiter") => {
-    loginAs(role);
-    toast.success(`Logged in as ${role}`);
-    navigate(role === "candidate" ? "/candidate/dashboard" : "/recruiter/dashboard");
+    setLoading(true);
+    try {
+      const user = await login(email, password);
+      if (!user) {
+        toast.error("Invalid credentials. Please try again.");
+        return;
+      }
+
+      toast.success("Welcome back!");
+      navigate(user.role === "recruiter" ? "/recruiter/dashboard" : "/candidate/dashboard");
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Login failed";
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -91,20 +95,6 @@ export default function LoginPage() {
               {loading ? "Signing in..." : "Sign In"}
             </Button>
           </form>
-
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
-            <div className="relative flex justify-center text-xs"><span className="bg-background px-2 text-muted-foreground">or continue with demo</span></div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Button variant="outline" onClick={() => handleDemoLogin("candidate")} className="gap-2 text-sm">
-              <User className="w-4 h-4" /> Candidate
-            </Button>
-            <Button variant="outline" onClick={() => handleDemoLogin("recruiter")} className="gap-2 text-sm">
-              <Briefcase className="w-4 h-4" /> Recruiter
-            </Button>
-          </div>
 
           <p className="text-sm text-muted-foreground text-center mt-6">
             Don't have an account? <Link to="/register" className="text-primary hover:underline font-medium">Sign up</Link>

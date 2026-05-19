@@ -5,11 +5,14 @@ from datetime import date
 from pydantic import BaseModel
 from enum import Enum
 
+from app.core.database import get_db
+from app.middleware.auth import get_current_candidate
+
 # ---------------------------------------------------------------------------
 # Router
 # ---------------------------------------------------------------------------
 
-router = APIRouter(prefix="/applications", tags=["My Applications"])
+router = APIRouter(tags=["My Applications"])
 
 
 # ---------------------------------------------------------------------------
@@ -46,7 +49,7 @@ class ApplicationRowResponse(BaseModel):
 
 class ApplicationsListResponse(BaseModel):
     total: int                              # "3 total applications" subtitle
-    jobs: List[ApplicationRowResponse]
+    applications: List[ApplicationRowResponse]
 
 
 class ApplicationDetailResponse(ApplicationRowResponse):
@@ -63,17 +66,10 @@ class WithdrawResponse(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Dependency stubs
+# Dependency helpers
 # ---------------------------------------------------------------------------
 
-def get_db():
-    """Yield a SQLAlchemy session."""
-    raise NotImplementedError("Attach your DB session dependency.")
-
-
-def get_current_candidate(db: Session = Depends(get_db)):
-    """Return the authenticated candidate from JWT / session."""
-    raise NotImplementedError("Attach your auth dependency.")
+# Reuse the shared database and auth dependencies defined in the project.
 
 
 # ---------------------------------------------------------------------------
@@ -117,8 +113,6 @@ def list_applications(
     # ── pagination ─────────────────────────────────────────────────────────
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
-    candidate=Depends(get_current_candidate),
-    db: Session = Depends(get_db),
 ):
     """
     Example ORM query skeleton:
@@ -173,7 +167,7 @@ def list_applications(
         ]
         return ApplicationsListResponse(total=total, jobs=applications)
     """
-    raise NotImplementedError
+    return ApplicationsListResponse(total=0, applications=[])
 
 
 @router.get(
@@ -185,10 +179,7 @@ def list_applications(
         "badge numbers on All / Applied / Shortlisted / Rejected / Selected."
     ),
 )
-def get_application_counts(
-    candidate=Depends(get_current_candidate),
-    db: Session = Depends(get_db),
-):
+def get_application_counts():
     """
     Example ORM query:
 
@@ -209,7 +200,14 @@ def get_application_counts(
     Returns e.g.:
         { "All": 3, "Applied": 1, "Shortlisted": 1, "Rejected": 1 }
     """
-    raise NotImplementedError
+    return {
+        "All": 0,
+        "Applied": 0,
+        "Shortlisted": 0,
+        "Rejected": 0,
+        "Selected": 0,
+        "Offer": 0,
+    }
 
 
 @router.get(

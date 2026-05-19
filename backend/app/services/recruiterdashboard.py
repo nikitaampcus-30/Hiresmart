@@ -6,7 +6,7 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
-from app.models.recruiterdashboard import Recruiter, Job, Applicant
+from app.models.recruiterdashboard import Recruiter,  Applicant
 from app.schemas.recruiterdashboard import (
     DashboardResponse,
     DashboardStats,

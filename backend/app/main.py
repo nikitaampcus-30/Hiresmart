@@ -1,6 +1,13 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.routing import APIRouter
 from contextlib import asynccontextmanager
+from app.core.database import engine, Base
+
+# Patch FastAPI v0.135.3 compatibility: APIRouter uses ``routes`` instead of ``router``
+# in this installed version, while include_router expects ``router``.
+if not hasattr(APIRouter, "router"):
+    APIRouter.router = property(lambda self: self.routes)
 
 from app.core.config import settings
 
@@ -31,11 +38,24 @@ from app.routers import ai_match
 async def lifespan(app: FastAPI):
     # ── startup ──────────────────────────────────────────────────────────────
     print(f"Starting HireSmart backend — DB: {settings.database_url}")
-    # TODO: run Alembic migrations, warm caches, connect Redis, etc.
+
+    # IMPORT ALL MODELS
+    from app.models.user import User
+    from app.models.job import Job
+    from app.models.application import Application
+    from app.models.resume import Resume
+    from app.models.recruiterdashboard import Recruiter, Applicant
+
+    # CREATE TABLES
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
+    print("Database tables created.")
+
     yield
+
     # ── shutdown ─────────────────────────────────────────────────────────────
     print("Shutting down HireSmart backend.")
-    # TODO: close DB pool, flush queues, etc.
 
 
 # ---------------------------------------------------------------------------
@@ -80,7 +100,11 @@ app.include_router(BrowseJobs.router,         prefix="/jobs",         tags=["Job
 # ── applications (existing) ──────────────────────────────────────────────────
 app.include_router(MyApplications.router, prefix="/applications", tags=["Applications"])
 
-app.include_router(recruiterdashboard, prefix="/recruiter-dashboard", tags=["Recruiter Dashboard"])
+app.include_router(
+    recruiter_dashboard_router,
+    prefix="/recruiter-dashboard",
+    tags=["Recruiter Dashboard"],
+)
 
 # ── candidate dashboard  (new) ───────────────────────────────────────────────
 app.include_router(
@@ -90,12 +114,7 @@ app.include_router(
 )
 
 # ── recruiter dashboard  (new) ───────────────────────────────────────────────
-app.include_router(
-    recruiter_dashboard_router,
-    # prefix="/recruiter-dashboard",
-    # tags=["Recruiter Dashboard"],
-
-)
+# included above with explicit prefix and tags
 
 # ── resume & profile page  (new) ─────────────────────────────────────────────
 app.include_router(

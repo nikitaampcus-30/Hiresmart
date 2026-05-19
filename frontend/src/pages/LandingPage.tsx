@@ -57,7 +57,7 @@ export default function LandingPage() {
               <Button size="lg" className="gap-2">Get Started <ArrowRight className="w-4 h-4" /></Button>
             </Link>
             <Link to="/login">
-              <Button variant="outline" size="lg">Explore Demo</Button>
+              <Button variant="outline" size="lg">Login</Button>
             </Link>
           </motion.div>
         </div>

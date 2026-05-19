@@ -2,19 +2,43 @@ from datetime import datetime, timedelta
 from typing import Any, Optional
 
 from jose import JWTError, jwt
-from passlib.context import CryptContext
+import bcrypt
 
 from app.core.config import settings
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    if not hashed_password:
+        return False
+    try:
+        return bcrypt.checkpw(
+            _truncate_password(plain_password).encode("utf-8"),
+            hashed_password.encode("utf-8"),
+        )
+    except ValueError:
+        return False
 
 
 def get_password_hash(password: str) -> str:
-    return pwd_context.hash(password)
+    password_bytes = _truncate_password(password).encode("utf-8")
+    hashed = bcrypt.hashpw(password_bytes, bcrypt.gensalt())
+    return hashed.decode("utf-8")
+
+
+def _truncate_password(password: str) -> str:
+    """Ensure the password is at most 72 bytes when encoded as UTF-8.
+
+    Bcrypt has a 72-byte input limit; truncate deterministically to avoid
+    ValueError from the underlying library. Truncation is applied to the
+    UTF-8 encoded bytes and then decoded back, ignoring partial characters.
+    """
+    if not isinstance(password, str):
+        password = str(password)
+    b = password.encode("utf-8")
+    if len(b) <= 72:
+        return password
+    truncated = b[:72]
+    return truncated.decode("utf-8", errors="ignore")
 
 
 def create_access_token(data: dict[str, Any], expires_delta: Optional[timedelta] = None) -> str:

@@ -5,7 +5,7 @@ from typing import List, Optional
 from app.services.matching import get_ai_match_details
 
 
-router = APIRouter(prefix="/ai", tags=["AI"])
+router = APIRouter(tags=["AI"])
 
 
 class AIMatchRequest(BaseModel):

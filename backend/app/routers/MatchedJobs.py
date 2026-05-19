@@ -5,11 +5,14 @@ from datetime import date
 from pydantic import BaseModel
 from enum import Enum
 
+from app.core.database import get_db
+from app.middleware.auth import get_current_candidate
+
 # ---------------------------------------------------------------------------
 # Router
 # ---------------------------------------------------------------------------
 
-router = APIRouter(prefix="/matched-jobs", tags=["Matched Jobs"])
+router = APIRouter(tags=["Matched Jobs"])
 
 
 # ---------------------------------------------------------------------------
@@ -74,17 +77,10 @@ class ApplyResponse(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Dependency stubs
+# Dependency helpers
 # ---------------------------------------------------------------------------
 
-def get_db():
-    """Yield a SQLAlchemy session."""
-    raise NotImplementedError("Attach your DB session dependency.")
-
-
-def get_current_candidate(db: Session = Depends(get_db)):
-    """Return the authenticated candidate from JWT / session."""
-    raise NotImplementedError("Attach your auth dependency.")
+# Reuse the shared database and auth dependencies defined in the project.
 
 
 # ---------------------------------------------------------------------------
@@ -175,7 +171,7 @@ def get_matched_jobs(
 
         return MatchedJobsResponse(total=total, jobs=jobs)
     """
-    raise NotImplementedError
+    return MatchedJobsResponse(total=0, jobs=[])
 
 
 @router.get(

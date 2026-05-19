@@ -5,6 +5,7 @@
 # ============================================================
 
 from sqlalchemy import Column, Integer, String, DateTime, Boolean, Float, ForeignKey
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from datetime import datetime
 
@@ -27,9 +28,6 @@ class Recruiter(Base):
     avatar_url = Column(String, nullable=True)            # top-right avatar image
     created_at = Column(DateTime, default=datetime.utcnow)
 
-    # Relationships
-    jobs       = relationship("Job", back_populates="recruiter", cascade="all, delete-orphan")
-
 
 # ─────────────────────────────────────────────
 # Job
@@ -38,43 +36,43 @@ class Recruiter(Base):
 #         - Recent Jobs panel       (latest 4, title + location + applicant_count + status badge)
 # ─────────────────────────────────────────────
 
-class Job(Base):
-    __tablename__ = "jobs"
+# class Job(Base):
+#     __tablename__ = "jobs"
 
-    id           = Column(Integer, primary_key=True, index=True)
-    recruiter_id = Column(Integer, ForeignKey("recruiters.id"), nullable=False)
-    title        = Column(String, nullable=False)         # "Senior Backend Engineer"
-    location     = Column(String, nullable=False)         # "San Francisco, CA" | "Remote"
-    type         = Column(String, nullable=True)          # "full-time" | "contract" | "remote"
-    description  = Column(String, nullable=True)
-    requirements = Column(String, nullable=True)
-    status       = Column(String, default="draft")        # "active" | "closed" | "draft"
-    created_at   = Column(DateTime, default=datetime.utcnow)
-    updated_at   = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+#     id           = Column(Integer, primary_key=True, index=True)
+#     recruiter_id = Column(Integer, ForeignKey("recruiters.id"), nullable=False)
+#     title        = Column(String, nullable=False)         # "Senior Backend Engineer"
+#     location     = Column(String, nullable=False)         # "San Francisco, CA" | "Remote"
+#     type         = Column(String, nullable=True)          # "full-time" | "contract" | "remote"
+#     description  = Column(String, nullable=True)
+#     requirements = Column(String, nullable=True)
+#     status       = Column(String, default="draft")        # "active" | "closed" | "draft"
+#     created_at   = Column(DateTime, default=datetime.utcnow)
+#     updated_at   = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-    # Relationships
-    recruiter    = relationship("Recruiter", back_populates="jobs")
-    applicants   = relationship("Applicant", back_populates="job", cascade="all, delete-orphan")
+#     # Relationships
+#     recruiter    = relationship("Recruiter", back_populates="jobs")
+#     applicants   = relationship("Applicant", back_populates="job", cascade="all, delete-orphan")
 
 
-# ─────────────────────────────────────────────
-# Applicant
-# Powers: - "Total Applicants" stat card (COUNT all)
-#         - "Shortlisted" stat card       (COUNT where shortlisted=True)
-#         - Recent Applicants panel       (latest 5, name + job title + match% + status badge)
-#
-# Status badge colours visible in the UI:
-#   shortlisted → amber/orange
-#   applied     → blue
-#   rejected    → red
-#   selected    → green
-# ─────────────────────────────────────────────
+# # ─────────────────────────────────────────────
+# # Applicant
+# # Powers: - "Total Applicants" stat card (COUNT all)
+# #         - "Shortlisted" stat card       (COUNT where shortlisted=True)
+# #         - Recent Applicants panel       (latest 5, name + job title + match% + status badge)
+# #
+# # Status badge colours visible in the UI:
+# #   shortlisted → amber/orange
+# #   applied     → blue
+# #   rejected    → red
+# #   selected    → green
+# # ─────────────────────────────────────────────
 
 class Applicant(Base):
     __tablename__ = "applicants"
 
     id          = Column(Integer, primary_key=True, index=True)
-    job_id      = Column(Integer, ForeignKey("jobs.id"), nullable=False)
+    job_id      = Column(UUID(as_uuid=True), ForeignKey("jobs.id"), nullable=False)
     name        = Column(String, nullable=False)          # "Alex Johnson"
     email       = Column(String, nullable=False)
     resume_url  = Column(String, nullable=True)

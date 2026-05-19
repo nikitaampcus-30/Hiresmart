@@ -48,15 +48,15 @@ export default function CandidateDashboard() {
 
         const [appData, matchedData, resumeData] = await Promise.all([
           applicationsApi.getMyApplications(),
-          matchingApi.getMatches({ page: 1, limit: 3 }),
+          matchingApi.getMatchedJobs({ page: 1, limit: 3 }),
           resumeApi.get(),
         ]);
 
         // Applications
-        setMyApps(appData);
+        setMyApps(appData.applications);
 
         // Matched jobs
-        setTopJobs(matchedData as any);
+        setTopJobs(matchedData.jobs);
 
         // Skills from resume
         if (resumeData?.skills) {
@@ -243,7 +243,7 @@ export default function CandidateDashboard() {
                         {app.job_title}
                       </h3>
                       <p className="text-xs text-muted-foreground">
-                        {app.company} · {app.applied_at}
+                        {app.company} · {app.applied_date}
                       </p>
                     </div>
 

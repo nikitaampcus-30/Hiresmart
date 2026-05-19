@@ -7,12 +7,10 @@ import { Label } from "@/components/ui/label";
 import { Zap, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { UserRole } from "@/types";
-import { authApi } from "@/services/api";
 
 
 export default function RegisterPage() {
   const { register } = useAuth();
-  // await authApi.register(email, password);
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -24,14 +22,35 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !password || !confirmPassword) { toast.error("Please fill in all fields"); return; }
-    if (password !== confirmPassword) { toast.error("Passwords do not match"); return; }
-    if (password.length < 6) { toast.error("Password must be at least 6 characters"); return; }
+    if (!name || !email || !password || !confirmPassword) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+    if (password !== confirmPassword) {
+      toast.error("Passwords do not match");
+      return;
+    }
+    if (password.length < 6) {
+      toast.error("Password must be at least 6 characters");
+      return;
+    }
+
     setLoading(true);
-    await register(name, email, password, role);
-    setLoading(false);
-    toast.success("Account created!");
-    navigate(role === "candidate" ? "/candidate/dashboard" : "/recruiter/dashboard");
+    try {
+      const user = await register(name, email, password, role);
+      if (!user) {
+        toast.error("Could not create account. Please try again.");
+        return;
+      }
+
+      toast.success("Account created!");
+      navigate(user.role === "recruiter" ? "/recruiter/dashboard" : "/candidate/dashboard");
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Registration failed";
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

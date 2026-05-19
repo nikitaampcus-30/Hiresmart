@@ -7,6 +7,7 @@ from app.core.database import Base
 
 class Job(Base):
     __tablename__ = "jobs"
+    __table_args__ = {"extend_existing": True}
 
     id = Column(UUID(as_uuid=True), primary_key=True)
     recruiter_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
@@ -22,3 +23,4 @@ class Job(Base):
     created_at = Column(String(50), nullable=False)
 
     recruiter = relationship("User", backref="jobs")
+    applicants = relationship("Applicant", back_populates="job", cascade="all, delete-orphan")
